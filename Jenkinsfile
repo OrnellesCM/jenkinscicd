@@ -1,6 +1,11 @@
 pipeline {
     agent any
 
+    // 1. ISSO AQUI DIZ AO JENKINS PARA USAR O EXECUTÁVEL DO DOCKER INSTALADO PELO PLUGIN
+    tools {
+        dockerTool 'default' 
+    }
+
     environment {
         IMAGE_NAME = "myapp"
         CONTAINER_NAME = "myapp"
@@ -11,8 +16,6 @@ pipeline {
             steps {
                 echo "🔨 Construindo imagem Docker..."
                 script {
-                    // O plugin assume o diretório atual, então passamos o caminho "./app"
-                    // e salvamos a referência da imagem na variável 'appImage'
                     appImage = docker.build("${IMAGE_NAME}:latest", "./app")
                 }
             }
@@ -22,7 +25,6 @@ pipeline {
             steps {
                 echo "🧪 Executando testes unitários..."
                 script {
-                    // O método .inside() cria o container, entra nele, executa o comando e depois o destrói (--rm automático)
                     appImage.inside("-w /app") {
                         sh "pytest test_app.py -v"
                     }
@@ -34,12 +36,11 @@ pipeline {
             steps {
                 echo "🚀 Fazendo deploy da aplicação..."
                 script {
-                    // Remove o container antigo se ele já estiver rodando
                     sh "docker stop ${CONTAINER_NAME} || true"
                     sh "docker rm ${CONTAINER_NAME} || true"
                     
-                    // Roda a imagem como um container em background (-d)
-                    appImage.run("--name ${CONTAINER_NAME} --network projeto_cicd")
+                    // 2. CORREÇÃO DA REDE: Ajustado de 'projeto_cicd' para 'cicd' (que é o nome definido no seu docker-compose)
+                    appImage.run("--name ${CONTAINER_NAME} --network cicd")
                 }
             }
         }
