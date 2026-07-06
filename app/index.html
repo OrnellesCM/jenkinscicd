@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jenkins + Python API Demo</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 700px; margin: 60px auto; padding: 20px; background: #f5f5f5; }
+        h1 { color: #333; }
+        .card { background: white; border-radius: 8px; padding: 20px; margin: 20px 0; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+        button { background: #0078d7; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin: 5px; }
+        button:hover { background: #005fa3; }
+        pre { background: #1e1e1e; color: #d4d4d4; padding: 15px; border-radius: 5px; overflow-x: auto; }
+        input { padding: 8px; border: 1px solid #ccc; border-radius: 4px; margin-right: 5px; }
+    </style>
+</head>
+<body>
+    <h1>🚀 Jenkins CI/CD Demo</h1>
+
+    <div class="card">
+        <h2>GET /api/status</h2>
+        <button onclick="fetchStatus()">Testar Status</button>
+        <pre id="statusResult">Aguardando...</pre>
+    </div>
+
+    <div class="card">
+        <h2>GET /api/hello/&lt;nome&gt;</h2>
+        <input type="text" id="nomeInput" placeholder="Seu nome" value="Mundo" />
+        <button onclick="fetchHello()">Enviar Saudação</button>
+        <pre id="helloResult">Aguardando...</pre>
+    </div>
+
+    <script>
+        async function fetchStatus() {
+            const res = await fetch('/api/status');
+            const data = await res.json();
+            document.getElementById('statusResult').textContent = JSON.stringify(data, null, 2);
+        }
+
+        async function fetchHello() {
+            const name = document.getElementById('nomeInput').value || 'Mundo';
+            const res = await fetch(`/api/hello/${encodeURIComponent(name)}`);
+            const data = await res.json();
+            document.getElementById('helloResult').textContent = JSON.stringify(data, null, 2);
+        }
+    </script>
+</body>
+</html>
